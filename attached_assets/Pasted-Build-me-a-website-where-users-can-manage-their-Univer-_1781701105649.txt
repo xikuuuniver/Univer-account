@@ -1,0 +1,60 @@
+Build me a website where users can manage their Univer account personal information, security, sign-in settings, data & privacy, linked apps, and profile. Each section—Personal Information, Security & Sign-in, Data & Privacy, Linked Apps, and Profile—should have separate database tables, but all of them must be connected through a single User ID. This User ID will only be accessible on the server side.
+When a user opens the website, they must first log in. If they do not already have an account, they must create one.
+Create New Account Page Design
+The first page of the “Create New Account” flow should be designed with large input titles and a short explanation underneath each title. This explanation should describe:
+* Why this information is being requested
+* What the platform will do with it
+* How it will benefit the user
+Then the input box should appear below.
+
+Example structure:
+What’s your name?
+Enter your name. This name will be visible on your account and will be used to help others recognize and identify you. It will serve as your primary account identity across the Univer platform, representing your profile in all interactions. You may change this name later if needed, but this is the name that will be displayed to other users and used throughout your account experience.
+First Name |__________|
+Last Name |__________|
+Fields in Create New Account
+1. Where are you from?
+2. What’s your name?
+3. May we know your gender?
+4. When do you celebrate your birthday?
+5. Almost done, create a strong password
+
+Password Section Rules:
+Below the password input box, show all password conditions clearly. The user cannot continue unless all conditions are met.
+Password Requirements:
+* Must contain at least 8 characters
+* Must include at least one uppercase English letter (A–Z)
+* Must include at least one lowercase English letter (a–z)
+* Must include at least one number (0–9)
+* Must include at least one special character (such as @, #, $, %, &, *, etc.)
+* Must not contain your name, email address, or easily guessable information
+* Must not be the same as any previously used Univer account password
+Each rule should show:
+✅ if it is satisfied
+❌ if it is not satisfied
+If all conditions are not met, the user cannot proceed.
+
+After Password Step
+After submission:
+* Show a loading screen for a few seconds
+* Display text: "Creating your account..."
+* Loading duration: 40 seconds
+After loading:
+* Show a small profile preview at the top
+Then display:
+6. Create a unique username
+  **Only letters, “_”, and “.” are allowed
+  **No other symbols are allowed
+7. Upload a beautiful profile picture
+8. Write something about yourself
+
+Final Processing
+Then again show loading:
+* Text: "Doing undoing things..."
+* After a short delay: "Personalising your account..."
+Finally show a blank page with centered big and bold text:
+* "Hello You!"
+* "Enjoy your experience with Univer"
+* Then redirect the user to the main dashboard.
+
+The entire account creation system must be designed to be user-friendly, modern, responsive across all devices, visually attractive, and highly interactive with smooth animations. It should provide a seamless and intuitive user experience from start to finish, ensuring that every step feels simple and guided. The interface should be clean and professional, with well-structured layouts and clear instructions, so users can easily understand what information is required. Overall, the system should deliver a polished, engaging, and fully optimized experience that works smoothly on all screen sizes and maintains high performance. It should be fully completed based on all the requirements provided, and any features not explicitly included should be excluded from the final implementation. If a database is required, use my PC local host as the database environment for development and testing purposes.

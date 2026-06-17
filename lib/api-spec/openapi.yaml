@@ -1,22 +1,32 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Univer Account Management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: personal-info
+    description: Personal information
+  - name: security
+    description: Security and sign-in settings
+  - name: privacy
+    description: Data and privacy settings
+  - name: linked-apps
+    description: Linked applications
+  - name: profile
+    description: User profile
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +34,717 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logoutUser
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current session user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUser"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/check-username:
+    get:
+      operationId: checkUsername
+      tags: [auth]
+      summary: Check username availability
+      parameters:
+        - name: username
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsernameAvailability"
+
+  /personal-info:
+    get:
+      operationId: getPersonalInfo
+      tags: [personal-info]
+      summary: Get personal information
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalInfo"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updatePersonalInfo
+      tags: [personal-info]
+      summary: Update personal information
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonalInfoUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalInfo"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /security:
+    get:
+      operationId: getSecuritySettings
+      tags: [security]
+      summary: Get security settings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecuritySettings"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateSecuritySettings
+      tags: [security]
+      summary: Update security settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SecuritySettingsUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecuritySettings"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /security/change-password:
+    post:
+      operationId: changePassword
+      tags: [security]
+      summary: Change password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordChangeInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /privacy:
+    get:
+      operationId: getPrivacySettings
+      tags: [privacy]
+      summary: Get privacy settings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivacySettings"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updatePrivacySettings
+      tags: [privacy]
+      summary: Update privacy settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrivacySettingsUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivacySettings"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /linked-apps:
+    get:
+      operationId: getLinkedApps
+      tags: [linked-apps]
+      summary: Get all linked apps
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LinkedApp"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /linked-apps/{id}:
+    delete:
+      operationId: unlinkApp
+      tags: [linked-apps]
+      summary: Unlink an app
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: No content
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get user profile
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /profile/upload-avatar:
+    post:
+      operationId: uploadAvatar
+      tags: [profile]
+      summary: Upload avatar image (base64)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvatarUploadInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvatarUploadResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [profile]
+      summary: Get dashboard summary (profile completeness, recent activity)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    RegisterInput:
+      type: object
+      required: [email, password, firstName, lastName, country, gender, birthday]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        country:
+          type: string
+        gender:
+          type: string
+        birthday:
+          type: string
+        username:
+          type: string
+        avatarBase64:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [userId, email, username, firstName, lastName]
+      properties:
+        userId:
+          type: integer
+        email:
+          type: string
+        username:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+
+    CurrentUser:
+      type: object
+      required: [userId, email, username, firstName, lastName]
+      properties:
+        userId:
+          type: integer
+        email:
+          type: string
+        username:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+
+    UsernameAvailability:
+      type: object
+      required: [available]
+      properties:
+        available:
+          type: boolean
+
+    PersonalInfo:
+      type: object
+      required: [id, userId, firstName, lastName, email]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phoneNumber:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        birthday:
+          type: ["string", "null"]
+        language:
+          type: ["string", "null"]
+        timezone:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+
+    PersonalInfoUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phoneNumber:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        birthday:
+          type: ["string", "null"]
+        language:
+          type: ["string", "null"]
+        timezone:
+          type: ["string", "null"]
+
+    SecuritySettings:
+      type: object
+      required: [id, userId, twoFactorEnabled, loginNotifications, sessionTimeout]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        twoFactorEnabled:
+          type: boolean
+        loginNotifications:
+          type: boolean
+        sessionTimeout:
+          type: integer
+        lastPasswordChange:
+          type: ["string", "null"]
+        trustedDevicesCount:
+          type: integer
+        updatedAt:
+          type: string
+
+    SecuritySettingsUpdate:
+      type: object
+      properties:
+        twoFactorEnabled:
+          type: boolean
+        loginNotifications:
+          type: boolean
+        sessionTimeout:
+          type: integer
+
+    PasswordChangeInput:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+
+    PrivacySettings:
+      type: object
+      required: [id, userId, profileVisibility, activityVisible, dataSharing, analyticsEnabled, marketingEmails]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        profileVisibility:
+          type: string
+        activityVisible:
+          type: boolean
+        dataSharing:
+          type: boolean
+        analyticsEnabled:
+          type: boolean
+        marketingEmails:
+          type: boolean
+        updatedAt:
+          type: string
+
+    PrivacySettingsUpdate:
+      type: object
+      properties:
+        profileVisibility:
+          type: string
+        activityVisible:
+          type: boolean
+        dataSharing:
+          type: boolean
+        analyticsEnabled:
+          type: boolean
+        marketingEmails:
+          type: boolean
+
+    LinkedApp:
+      type: object
+      required: [id, userId, appName, connectedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        appName:
+          type: string
+        appIcon:
+          type: ["string", "null"]
+        permissions:
+          type: ["string", "null"]
+        connectedAt:
+          type: string
+
+    UserProfile:
+      type: object
+      required: [id, userId, username, bio, avatarUrl]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        bio:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        socialLinks:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+
+    UserProfileUpdate:
+      type: object
+      properties:
+        username:
+          type: string
+        bio:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        socialLinks:
+          type: ["string", "null"]
+
+    AvatarUploadInput:
+      type: object
+      required: [imageBase64]
+      properties:
+        imageBase64:
+          type: string
+
+    AvatarUploadResponse:
+      type: object
+      required: [avatarUrl]
+      properties:
+        avatarUrl:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required: [profileCompletion, linkedAppsCount, securityScore, recentActivity]
+      properties:
+        profileCompletion:
+          type: integer
+        linkedAppsCount:
+          type: integer
+        securityScore:
+          type: integer
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+
+    ActivityItem:
+      type: object
+      required: [id, action, timestamp]
+      properties:
+        id:
+          type: integer
+        action:
+          type: string
+        timestamp:
+          type: string
+        detail:
+          type: ["string", "null"]
