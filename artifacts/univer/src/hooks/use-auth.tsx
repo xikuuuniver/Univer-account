@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { useGetCurrentUser } from "@workspace/api-client-react";
-import type { CurrentUser } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { CurrentUser } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
 
 interface AuthContextType {

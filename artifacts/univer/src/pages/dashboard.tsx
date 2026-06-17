@@ -63,7 +63,7 @@ export default function Dashboard() {
             ) : (
               <div className="space-y-3">
                 <div className="text-3xl font-bold text-green-600">{summary?.securityScore}/100</div>
-                <Progress value={summary?.securityScore} className="h-2" indicatorColor="bg-green-500" />
+                <Progress value={summary?.securityScore} className="h-2 [&>div]:bg-green-500" />
               </div>
             )}
           </CardContent>

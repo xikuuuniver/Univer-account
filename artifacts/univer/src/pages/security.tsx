@@ -49,7 +49,7 @@ export default function Security() {
         form.reset();
       },
       onError: (error) => {
-        toast({ title: "Failed to update password", description: error.error, variant: "destructive" });
+        toast({ title: "Failed to update password", description: (error as any).error, variant: "destructive" });
       }
     });
   };

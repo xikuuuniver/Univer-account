@@ -48,7 +48,7 @@ export default function Login() {
       onError: (error) => {
         toast({
           title: "Login failed",
-          description: error.error || "Invalid credentials",
+          description: (error as any).error || "Invalid credentials",
           variant: "destructive",
         });
       }
@@ -56,7 +56,8 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen w-full flex">
+    <div className="h-screen w-full overflow-hidden flex flex-col">
+      <div className="flex flex-1 overflow-hidden">
       {/* Left Panel - Form */}
       <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center px-8 sm:px-16 md:px-24 lg:px-32">
         <div className="max-w-md w-full mx-auto space-y-8">
@@ -134,6 +135,13 @@ export default function Login() {
       {/* Right Panel - Art */}
       <div className="hidden lg:block lg:w-1/2 relative bg-zinc-950">
         <GeometricMosaic />
+      </div>
+      </div>
+
+      <div className="bg-white border-t border-zinc-100 shrink-0">
+        <p className="text-xs text-zinc-400 text-center py-3 select-none">
+          © All rights reserved by The Univer Corporation
+        </p>
       </div>
     </div>
   );

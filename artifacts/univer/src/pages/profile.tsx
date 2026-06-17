@@ -58,7 +58,7 @@ export default function Profile() {
         }
       },
       onError: (error) => {
-        toast({ title: "Failed to update profile", description: error.error, variant: "destructive" });
+        toast({ title: "Failed to update profile", description: (error as any).error, variant: "destructive" });
       }
     });
   };
