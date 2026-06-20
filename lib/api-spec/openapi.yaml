@@ -330,7 +330,7 @@ paths:
           in: path
           required: true
           schema:
-            type: integer
+            type: string
       responses:
         "204":
           description: No content
@@ -514,7 +514,7 @@ components:
       required: [userId, email, username, firstName, lastName]
       properties:
         userId:
-          type: integer
+          type: string
         email:
           type: string
         username:
@@ -525,13 +525,15 @@ components:
           type: string
         avatarUrl:
           type: ["string", "null"]
+        customToken:
+          type: ["string", "null"]
 
     CurrentUser:
       type: object
       required: [userId, email, username, firstName, lastName]
       properties:
         userId:
-          type: integer
+          type: string
         email:
           type: string
         username:
@@ -555,9 +557,9 @@ components:
       required: [id, userId, firstName, lastName, email]
       properties:
         id:
-          type: integer
+          type: string
         userId:
-          type: integer
+          type: string
         firstName:
           type: string
         lastName:
@@ -618,9 +620,9 @@ components:
       required: [id, userId, twoFactorEnabled, loginNotifications, sessionTimeout]
       properties:
         id:
-          type: integer
+          type: string
         userId:
-          type: integer
+          type: string
         twoFactorEnabled:
           type: boolean
         loginNotifications:
@@ -670,9 +672,9 @@ components:
       required: [id, userId, profileVisibility, activityVisible, dataSharing, analyticsEnabled, marketingEmails]
       properties:
         id:
-          type: integer
+          type: string
         userId:
-          type: integer
+          type: string
         profileVisibility:
           type: string
         activityVisible:
@@ -705,9 +707,9 @@ components:
       required: [id, userId, appName, connectedAt]
       properties:
         id:
-          type: integer
+          type: string
         userId:
-          type: integer
+          type: string
         appName:
           type: string
         appIcon:
@@ -722,9 +724,9 @@ components:
       required: [id, userId, username, bio, avatarUrl]
       properties:
         id:
-          type: integer
+          type: string
         userId:
-          type: integer
+          type: string
         username:
           type: string
         bio:
@@ -784,7 +786,7 @@ components:
       required: [id, action, timestamp]
       properties:
         id:
-          type: integer
+          type: string
         action:
           type: string
         timestamp:

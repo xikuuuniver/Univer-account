@@ -7,8 +7,8 @@
  */
 
 export interface LinkedApp {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   appName: string;
   /** @nullable */
   appIcon?: string | null;

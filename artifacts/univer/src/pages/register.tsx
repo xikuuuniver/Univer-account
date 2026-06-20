@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import { signInWithCustomToken } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { useRegisterUser } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Input } from "@/components/ui/input";
@@ -126,14 +128,19 @@ export default function Register() {
         },
       },
       {
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
+          // Sign in to Firebase session using the custom token returned by the backend
+          if (data.customToken) {
+            await signInWithCustomToken(auth, data.customToken);
+          }
+
           setUser({
             userId: data.userId,
             email: data.email,
             username: data.username,
             firstName: data.firstName,
             lastName: data.lastName,
-            avatarUrl: data.avatarUrl,
+            avatarUrl: data.avatarUrl ?? null,
           });
 
           setTimeout(() => {

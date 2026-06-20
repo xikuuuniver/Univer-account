@@ -42,12 +42,13 @@ export const LoginUserBody = zod.object({
 })
 
 export const LoginUserResponse = zod.object({
-  "userId": zod.number(),
+  "userId": zod.string(),
   "email": zod.string(),
   "username": zod.string(),
   "firstName": zod.string(),
   "lastName": zod.string(),
-  "avatarUrl": zod.string().nullish()
+  "avatarUrl": zod.string().nullish(),
+  "customToken": zod.string().nullish()
 })
 
 
@@ -63,7 +64,7 @@ export const LogoutUserResponse = zod.object({
  * @summary Get current session user
  */
 export const GetCurrentUserResponse = zod.object({
-  "userId": zod.number(),
+  "userId": zod.string(),
   "email": zod.string(),
   "username": zod.string(),
   "firstName": zod.string(),
@@ -88,8 +89,8 @@ export const CheckUsernameResponse = zod.object({
  * @summary Get personal information
  */
 export const GetPersonalInfoResponse = zod.object({
-  "id": zod.number(),
-  "userId": zod.number(),
+  "id": zod.string(),
+  "userId": zod.string(),
   "firstName": zod.string(),
   "lastName": zod.string(),
   "email": zod.string(),
@@ -125,8 +126,8 @@ export const UpdatePersonalInfoBody = zod.object({
 })
 
 export const UpdatePersonalInfoResponse = zod.object({
-  "id": zod.number(),
-  "userId": zod.number(),
+  "id": zod.string(),
+  "userId": zod.string(),
   "firstName": zod.string(),
   "lastName": zod.string(),
   "email": zod.string(),
@@ -147,8 +148,8 @@ export const UpdatePersonalInfoResponse = zod.object({
  * @summary Get security settings
  */
 export const GetSecuritySettingsResponse = zod.object({
-  "id": zod.number(),
-  "userId": zod.number(),
+  "id": zod.string(),
+  "userId": zod.string(),
   "twoFactorEnabled": zod.boolean(),
   "loginNotifications": zod.boolean(),
   "sessionTimeout": zod.number(),
@@ -174,8 +175,8 @@ export const UpdateSecuritySettingsBody = zod.object({
 })
 
 export const UpdateSecuritySettingsResponse = zod.object({
-  "id": zod.number(),
-  "userId": zod.number(),
+  "id": zod.string(),
+  "userId": zod.string(),
   "twoFactorEnabled": zod.boolean(),
   "loginNotifications": zod.boolean(),
   "sessionTimeout": zod.number(),
@@ -205,8 +206,8 @@ export const ChangePasswordResponse = zod.object({
  * @summary Get privacy settings
  */
 export const GetPrivacySettingsResponse = zod.object({
-  "id": zod.number(),
-  "userId": zod.number(),
+  "id": zod.string(),
+  "userId": zod.string(),
   "profileVisibility": zod.string(),
   "activityVisible": zod.boolean(),
   "dataSharing": zod.boolean(),
@@ -228,8 +229,8 @@ export const UpdatePrivacySettingsBody = zod.object({
 })
 
 export const UpdatePrivacySettingsResponse = zod.object({
-  "id": zod.number(),
-  "userId": zod.number(),
+  "id": zod.string(),
+  "userId": zod.string(),
   "profileVisibility": zod.string(),
   "activityVisible": zod.boolean(),
   "dataSharing": zod.boolean(),
@@ -243,8 +244,8 @@ export const UpdatePrivacySettingsResponse = zod.object({
  * @summary Get all linked apps
  */
 export const GetLinkedAppsResponseItem = zod.object({
-  "id": zod.number(),
-  "userId": zod.number(),
+  "id": zod.string(),
+  "userId": zod.string(),
   "appName": zod.string(),
   "appIcon": zod.string().nullish(),
   "permissions": zod.string().nullish(),
@@ -257,7 +258,7 @@ export const GetLinkedAppsResponse = zod.array(GetLinkedAppsResponseItem)
  * @summary Unlink an app
  */
 export const UnlinkAppParams = zod.object({
-  "id": zod.coerce.number()
+  "id": zod.coerce.string()
 })
 
 
@@ -265,8 +266,8 @@ export const UnlinkAppParams = zod.object({
  * @summary Get user profile
  */
 export const GetProfileResponse = zod.object({
-  "id": zod.number(),
-  "userId": zod.number(),
+  "id": zod.string(),
+  "userId": zod.string(),
   "username": zod.string(),
   "bio": zod.string().nullable(),
   "avatarUrl": zod.string().nullable(),
@@ -287,8 +288,8 @@ export const UpdateProfileBody = zod.object({
 })
 
 export const UpdateProfileResponse = zod.object({
-  "id": zod.number(),
-  "userId": zod.number(),
+  "id": zod.string(),
+  "userId": zod.string(),
   "username": zod.string(),
   "bio": zod.string().nullable(),
   "avatarUrl": zod.string().nullable(),
@@ -315,7 +316,7 @@ export const UploadAvatarResponse = zod.object({
  */
 export const GetActivityLogResponse = zod.object({
   "items": zod.array(zod.object({
-  "id": zod.number(),
+  "id": zod.string(),
   "action": zod.string(),
   "timestamp": zod.string(),
   "detail": zod.string().nullish(),
@@ -334,7 +335,7 @@ export const GetDashboardSummaryResponse = zod.object({
   "linkedAppsCount": zod.number(),
   "securityScore": zod.number(),
   "recentActivity": zod.array(zod.object({
-  "id": zod.number(),
+  "id": zod.string(),
   "action": zod.string(),
   "timestamp": zod.string(),
   "detail": zod.string().nullish(),

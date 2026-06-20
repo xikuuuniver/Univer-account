@@ -7,8 +7,8 @@
  */
 
 export interface PrivacySettings {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   profileVisibility: string;
   activityVisible: boolean;
   dataSharing: boolean;

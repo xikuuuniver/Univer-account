@@ -7,11 +7,13 @@
  */
 
 export interface AuthResponse {
-  userId: number;
+  userId: string;
   email: string;
   username: string;
   firstName: string;
   lastName: string;
   /** @nullable */
   avatarUrl?: string | null;
+  /** @nullable */
+  customToken?: string | null;
 }

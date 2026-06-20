@@ -7,8 +7,8 @@
  */
 
 export interface PersonalInfo {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   firstName: string;
   lastName: string;
   email: string;

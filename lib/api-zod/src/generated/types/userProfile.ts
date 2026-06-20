@@ -7,8 +7,8 @@
  */
 
 export interface UserProfile {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   username: string;
   /** @nullable */
   bio: string | null;

@@ -1,14 +1,100 @@
 import { Router, type IRouter } from "express";
-import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
-import { db, usersTable, personalInfoTable, securitySettingsTable, privacySettingsTable, userProfilesTable, linkedAppsTable, activityLogTable } from "@workspace/db";
-import {
-  RegisterUserBody,
-  LoginUserBody,
-  CheckUsernameQueryParams,
-} from "@workspace/api-zod";
+import { auth, db, FieldValue } from "../lib/firebase.js";
+import { verifyToken } from "../middleware/verify-token.js";
+import { RegisterUserBody, CheckUsernameQueryParams } from "@workspace/api-zod";
 
 const router: IRouter = Router();
+
+async function initUserDocs(uid: string, data: {
+  email: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+  country?: string | null;
+  gender?: string | null;
+  birthday?: string | null;
+  bio?: string | null;
+  avatarUrl?: string | null;
+}): Promise<void> {
+  const batch = db.batch();
+
+  batch.set(db.doc(`users/${uid}`), {
+    email: data.email,
+    username: data.username,
+    createdAt: FieldValue.serverTimestamp(),
+  });
+
+  batch.set(db.doc(`personalInfo/${uid}`), {
+    firstName: data.firstName,
+    lastName: data.lastName,
+    email: data.email,
+    country: data.country ?? null,
+    gender: data.gender ?? null,
+    birthday: data.birthday ?? null,
+    phoneNumber: null,
+    language: null,
+    timezone: null,
+    homeAddress: null,
+    workAddress: null,
+    otherAddresses: null,
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+
+  batch.set(db.doc(`securitySettings/${uid}`), {
+    twoFactorEnabled: false,
+    loginNotifications: false,
+    sessionTimeout: 30,
+    lastPasswordChange: new Date().toISOString(),
+    trustedDevicesCount: 0,
+    recoveryEmail: null,
+    recoveryPhone: null,
+    backupCodesGenerated: false,
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+
+  batch.set(db.doc(`privacySettings/${uid}`), {
+    profileVisibility: "public",
+    activityVisible: true,
+    dataSharing: false,
+    analyticsEnabled: true,
+    marketingEmails: false,
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+
+  batch.set(db.doc(`userProfiles/${uid}`), {
+    username: data.username,
+    bio: data.bio ?? null,
+    avatarUrl: data.avatarUrl ?? null,
+    website: null,
+    socialLinks: null,
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+
+  await batch.commit();
+
+  await Promise.all([
+    db.collection(`users/${uid}/linkedApps`).add({
+      appName: "Google",
+      appIcon: "google",
+      permissions: "Read profile, Email",
+      connectedAt: FieldValue.serverTimestamp(),
+    }),
+    db.collection(`users/${uid}/linkedApps`).add({
+      appName: "GitHub",
+      appIcon: "github",
+      permissions: "Read repositories",
+      connectedAt: FieldValue.serverTimestamp(),
+    }),
+    db.collection(`users/${uid}/activityLog`).add({
+      action: "Account created",
+      detail: "Welcome to Univer!",
+      deviceName: null,
+      ipAddress: null,
+      location: null,
+      timestamp: FieldValue.serverTimestamp(),
+    }),
+  ]);
+}
 
 router.post("/auth/register", async (req, res): Promise<void> => {
   const parsed = RegisterUserBody.safeParse(req.body);
@@ -19,155 +105,125 @@ router.post("/auth/register", async (req, res): Promise<void> => {
 
   const { email, password, firstName, lastName, country, gender, birthday, username, avatarBase64, bio } = parsed.data;
 
-  const existingUser = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
-  if (existingUser.length > 0) {
+  try {
+    await auth.getUserByEmail(email);
     res.status(409).json({ error: "An account with this email already exists" });
     return;
+  } catch (err: unknown) {
+    const firebaseErr = err as { code?: string };
+    if (firebaseErr.code !== "auth/user-not-found") {
+      res.status(500).json({ error: "Failed to check email availability" });
+      return;
+    }
   }
 
-  const existingUsername = await db.select().from(usersTable).where(eq(usersTable.username, username ?? "")).limit(1);
-  if (existingUsername.length > 0) {
+  const finalUsername = username || email.split("@")[0]!.replace(/[^a-zA-Z0-9_]/g, "_");
+
+  const snap = await db.collection("users").where("username", "==", finalUsername).limit(1).get();
+  if (!snap.empty) {
     res.status(409).json({ error: "This username is already taken" });
     return;
   }
 
-  const finalUsername = username ?? email.split("@")[0];
-  const passwordHash = await bcrypt.hash(password, 12);
+  const firebaseUser = await auth.createUser({ email, password });
+  const uid = firebaseUser.uid;
 
-  const [user] = await db.insert(usersTable).values({
-    email,
-    passwordHash,
-    username: finalUsername,
-  }).returning();
+  const avatarUrl = avatarBase64
+    ? `data:image/jpeg;base64,${avatarBase64.replace(/^data:image\/[a-z]+;base64,/, "")}`
+    : null;
 
-  await db.insert(personalInfoTable).values({
-    userId: user.id,
-    firstName,
-    lastName,
-    email,
-    country: country ?? null,
-    gender: gender ?? null,
-    birthday: birthday ?? null,
-  });
+  await initUserDocs(uid, { email, username: finalUsername, firstName, lastName, country, gender, birthday, bio, avatarUrl });
 
-  await db.insert(securitySettingsTable).values({
-    userId: user.id,
-    lastPasswordChange: new Date().toISOString(),
-  });
-
-  await db.insert(privacySettingsTable).values({
-    userId: user.id,
-  });
-
-  const avatarUrl = avatarBase64 ? `data:image/jpeg;base64,${avatarBase64.replace(/^data:image\/[a-z]+;base64,/, "")}` : null;
-
-  await db.insert(userProfilesTable).values({
-    userId: user.id,
-    username: finalUsername,
-    bio: bio ?? null,
-    avatarUrl,
-  });
-
-  await db.insert(linkedAppsTable).values([
-    { userId: user.id, appName: "Google", appIcon: "google", permissions: "Read profile, Email" },
-    { userId: user.id, appName: "GitHub", appIcon: "github", permissions: "Read repositories" },
-  ]);
-
-  await db.insert(activityLogTable).values({
-    userId: user.id,
-    action: "Account created",
-    detail: "Welcome to Univer!",
-  });
-
-  req.session.userId = user.id;
+  const customToken = await auth.createCustomToken(uid);
 
   res.status(201).json({
-    userId: user.id,
-    email: user.email,
+    userId: uid,
+    email,
     username: finalUsername,
     firstName,
     lastName,
     avatarUrl,
+    customToken,
   });
 });
 
-router.post("/auth/login", async (req, res): Promise<void> => {
-  const parsed = LoginUserBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
+router.post("/auth/login", verifyToken, async (req, res): Promise<void> => {
+  const uid = req.uid!;
 
-  const { email, password } = parsed.data;
-
-  const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
-  if (!user) {
-    res.status(401).json({ error: "Invalid email or password" });
-    return;
-  }
-
-  const valid = await bcrypt.compare(password, user.passwordHash);
-  if (!valid) {
-    res.status(401).json({ error: "Invalid email or password" });
-    return;
-  }
-
-  const [profile] = await db.select().from(userProfilesTable).where(eq(userProfilesTable.userId, user.id)).limit(1);
-  const [personalInfo] = await db.select().from(personalInfoTable).where(eq(personalInfoTable.userId, user.id)).limit(1);
-
-  const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || "Unknown";
   const ua = req.headers["user-agent"] || "";
-  const deviceName = ua.includes("Mobile") ? "Mobile Browser" : ua.includes("Chrome") ? "Chrome Browser" : ua.includes("Firefox") ? "Firefox Browser" : ua.includes("Safari") ? "Safari Browser" : "Web Browser";
+  const deviceName = ua.includes("Mobile")
+    ? "Mobile Browser"
+    : ua.includes("Chrome")
+    ? "Chrome Browser"
+    : ua.includes("Firefox")
+    ? "Firefox Browser"
+    : ua.includes("Safari")
+    ? "Safari Browser"
+    : "Web Browser";
+  const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || "Unknown";
 
-  await db.insert(activityLogTable).values({
-    userId: user.id,
-    action: "Signed in",
-    detail: "Successful login",
-    deviceName,
-    ipAddress: ip,
-  });
+  const [userDoc, infoDoc, profileDoc] = await Promise.all([
+    db.doc(`users/${uid}`).get(),
+    db.doc(`personalInfo/${uid}`).get(),
+    db.doc(`userProfiles/${uid}`).get(),
+    db.collection(`users/${uid}/activityLog`).add({
+      action: "Signed in",
+      detail: "Successful login",
+      deviceName,
+      ipAddress: ip,
+      location: null,
+      timestamp: FieldValue.serverTimestamp(),
+    }),
+  ]);
 
-  req.session.userId = user.id;
+  if (!userDoc.exists) {
+    res.status(401).json({ error: "User not found" });
+    return;
+  }
+
+  const user = userDoc.data()!;
+  const info = infoDoc.data();
+  const profile = profileDoc.data();
 
   res.json({
-    userId: user.id,
-    email: user.email,
-    username: user.username,
-    firstName: personalInfo?.firstName ?? "",
-    lastName: personalInfo?.lastName ?? "",
-    avatarUrl: profile?.avatarUrl ?? null,
+    userId: uid,
+    email: user["email"] ?? "",
+    username: user["username"] ?? "",
+    firstName: info?.["firstName"] ?? "",
+    lastName: info?.["lastName"] ?? "",
+    avatarUrl: profile?.["avatarUrl"] ?? null,
   });
 });
 
-router.post("/auth/logout", async (req, res): Promise<void> => {
-  req.session.destroy(() => {
-    res.json({ message: "Logged out successfully" });
-  });
+router.post("/auth/logout", async (_req, res): Promise<void> => {
+  res.json({ message: "Logged out successfully" });
 });
 
-router.get("/auth/me", async (req, res): Promise<void> => {
-  const userId = req.session.userId;
-  if (!userId) {
+router.get("/auth/me", verifyToken, async (req, res): Promise<void> => {
+  const uid = req.uid!;
+
+  const [userDoc, infoDoc, profileDoc] = await Promise.all([
+    db.doc(`users/${uid}`).get(),
+    db.doc(`personalInfo/${uid}`).get(),
+    db.doc(`userProfiles/${uid}`).get(),
+  ]);
+
+  if (!userDoc.exists) {
     res.status(401).json({ error: "Not authenticated" });
     return;
   }
 
-  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
-  if (!user) {
-    res.status(401).json({ error: "Not authenticated" });
-    return;
-  }
-
-  const [profile] = await db.select().from(userProfilesTable).where(eq(userProfilesTable.userId, userId)).limit(1);
-  const [personalInfo] = await db.select().from(personalInfoTable).where(eq(personalInfoTable.userId, userId)).limit(1);
+  const user = userDoc.data()!;
+  const info = infoDoc.data();
+  const profile = profileDoc.data();
 
   res.json({
-    userId: user.id,
-    email: user.email,
-    username: user.username,
-    firstName: personalInfo?.firstName ?? "",
-    lastName: personalInfo?.lastName ?? "",
-    avatarUrl: profile?.avatarUrl ?? null,
+    userId: uid,
+    email: user["email"] ?? "",
+    username: user["username"] ?? "",
+    firstName: info?.["firstName"] ?? "",
+    lastName: info?.["lastName"] ?? "",
+    avatarUrl: profile?.["avatarUrl"] ?? null,
   });
 });
 
@@ -177,10 +233,9 @@ router.get("/auth/check-username", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-
   const { username } = parsed.data;
-  const existing = await db.select().from(usersTable).where(eq(usersTable.username, username)).limit(1);
-  res.json({ available: existing.length === 0 });
+  const snap = await db.collection("users").where("username", "==", username).limit(1).get();
+  res.json({ available: snap.empty });
 });
 
 export default router;

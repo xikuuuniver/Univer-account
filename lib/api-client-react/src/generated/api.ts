@@ -1099,7 +1099,7 @@ export function useGetLinkedApps<TData = Awaited<ReturnType<typeof getLinkedApps
 
 
 
-export const getUnlinkAppUrl = (id: number,) => {
+export const getUnlinkAppUrl = (id: string,) => {
 
 
 
@@ -1110,7 +1110,7 @@ export const getUnlinkAppUrl = (id: number,) => {
 /**
  * @summary Unlink an app
  */
-export const unlinkApp = async (id: number, options?: RequestInit): Promise<void> => {
+export const unlinkApp = async (id: string, options?: RequestInit): Promise<void> => {
 
   return customFetch<void>(getUnlinkAppUrl(id),
   {
@@ -1125,8 +1125,8 @@ export const unlinkApp = async (id: number, options?: RequestInit): Promise<void
 
 
 export const getUnlinkAppMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlinkApp>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof unlinkApp>>, TError,{id: number}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlinkApp>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unlinkApp>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['unlinkApp'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -1138,7 +1138,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unlinkApp>>, {id: number}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unlinkApp>>, {id: string}> = (props) => {
           const {id} = props ?? {};
 
           return  unlinkApp(id,requestOptions)
@@ -1159,11 +1159,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * @summary Unlink an app
  */
 export const useUnlinkApp = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlinkApp>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlinkApp>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof unlinkApp>>,
         TError,
-        {id: number},
+        {id: string},
         TContext
       > => {
       return useMutation(getUnlinkAppMutationOptions(options));

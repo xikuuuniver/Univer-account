@@ -54,7 +54,7 @@ export default function LinkedApps() {
   const unlinkApp = useUnlinkApp();
   const { toast } = useToast();
 
-  const handleUnlink = (id: number, name: string) => {
+  const handleUnlink = (id: string, name: string) => {
     unlinkApp.mutate({ id }, {
       onSuccess: () => {
         toast({ title: `${name} unlinked successfully` });

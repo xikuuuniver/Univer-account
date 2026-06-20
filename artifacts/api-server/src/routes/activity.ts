@@ -1,33 +1,31 @@
 import { Router, type IRouter } from "express";
-import { eq, desc } from "drizzle-orm";
-import { db, activityLogTable } from "@workspace/db";
+import { db } from "../lib/firebase.js";
+import { verifyToken } from "../middleware/verify-token.js";
 
 const router: IRouter = Router();
 
-router.get("/activity", async (req, res): Promise<void> => {
-  const userId = req.session.userId;
-  if (!userId) {
-    res.status(401).json({ error: "Not authenticated" });
-    return;
-  }
-
-  const logs = await db
-    .select()
-    .from(activityLogTable)
-    .where(eq(activityLogTable.userId, userId))
-    .orderBy(desc(activityLogTable.timestamp))
-    .limit(50);
+router.get("/activity", verifyToken, async (req, res): Promise<void> => {
+  const uid = req.uid!;
+  const snap = await db
+    .collection(`users/${uid}/activityLog`)
+    .orderBy("timestamp", "desc")
+    .limit(50)
+    .get();
 
   res.json({
-    items: logs.map((log) => ({
-      id: log.id,
-      action: log.action,
-      detail: log.detail,
-      deviceName: log.deviceName,
-      ipAddress: log.ipAddress,
-      location: log.location,
-      timestamp: log.timestamp.toISOString(),
-    })),
+    items: snap.docs.map((doc) => {
+      const d = doc.data();
+      const ts = d["timestamp"];
+      return {
+        id: doc.id,
+        action: d["action"] ?? "",
+        detail: d["detail"] ?? null,
+        deviceName: d["deviceName"] ?? null,
+        ipAddress: d["ipAddress"] ?? null,
+        location: d["location"] ?? null,
+        timestamp: ts && typeof ts.toDate === "function" ? ts.toDate().toISOString() : new Date().toISOString(),
+      };
+    }),
   });
 });
 

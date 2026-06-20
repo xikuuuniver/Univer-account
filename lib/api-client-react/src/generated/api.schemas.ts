@@ -38,17 +38,19 @@ export interface LoginInput {
 }
 
 export interface AuthResponse {
-  userId: number;
+  userId: string;
   email: string;
   username: string;
   firstName: string;
   lastName: string;
   /** @nullable */
   avatarUrl?: string | null;
+  /** @nullable */
+  customToken?: string | null;
 }
 
 export interface CurrentUser {
-  userId: number;
+  userId: string;
   email: string;
   username: string;
   firstName: string;
@@ -62,8 +64,8 @@ export interface UsernameAvailability {
 }
 
 export interface PersonalInfo {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -113,8 +115,8 @@ export interface PersonalInfoUpdate {
 }
 
 export interface SecuritySettings {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   twoFactorEnabled: boolean;
   loginNotifications: boolean;
   sessionTimeout: number;
@@ -146,8 +148,8 @@ export interface PasswordChangeInput {
 }
 
 export interface PrivacySettings {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   profileVisibility: string;
   activityVisible: boolean;
   dataSharing: boolean;
@@ -165,8 +167,8 @@ export interface PrivacySettingsUpdate {
 }
 
 export interface LinkedApp {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   appName: string;
   /** @nullable */
   appIcon?: string | null;
@@ -176,8 +178,8 @@ export interface LinkedApp {
 }
 
 export interface UserProfile {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   username: string;
   /** @nullable */
   bio: string | null;
@@ -209,7 +211,7 @@ export interface AvatarUploadResponse {
 }
 
 export interface ActivityItem {
-  id: number;
+  id: string;
   action: string;
   timestamp: string;
   /** @nullable */

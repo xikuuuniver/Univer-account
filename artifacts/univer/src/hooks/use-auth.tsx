@@ -1,7 +1,17 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { useGetCurrentUser } from "@workspace/api-client-react";
-import type { CurrentUser } from "@workspace/api-client-react";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
+
+export interface CurrentUser {
+  userId: string;
+  email: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+  avatarUrl: string | null;
+}
 
 interface AuthContextType {
   user: CurrentUser | null;
@@ -13,25 +23,50 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { data: user, isLoading: isQueryLoading, isError } = useGetCurrentUser();
-  const [localUser, setLocalUser] = useState<CurrentUser | null>(null);
+  const [user, setUser] = useState<CurrentUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    if (user && !isError) {
-      setLocalUser(user);
-    } else if (isError) {
-      setLocalUser(null);
-    }
-  }, [user, isError]);
+    // Wire Firebase ID token into every API request
+    setAuthTokenGetter(async () => {
+      if (!auth.currentUser) return null;
+      return auth.currentUser.getIdToken();
+    });
 
-  const logout = () => {
-    setLocalUser(null);
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        try {
+          const token = await firebaseUser.getIdToken();
+          const resp = await fetch("/api/auth/me", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            setUser(data);
+          } else {
+            setUser(null);
+          }
+        } catch {
+          setUser(null);
+        }
+      } else {
+        setUser(null);
+      }
+      setIsLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  const logout = async () => {
+    await signOut(auth);
+    setUser(null);
     setLocation("/login");
   };
 
   return (
-    <AuthContext.Provider value={{ user: localUser, isLoading: isQueryLoading, setUser: setLocalUser, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, setUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

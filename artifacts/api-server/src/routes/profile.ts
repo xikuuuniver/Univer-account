@@ -1,138 +1,116 @@
 import { Router, type IRouter } from "express";
-import { eq, desc } from "drizzle-orm";
-import { db, userProfilesTable, personalInfoTable, linkedAppsTable, activityLogTable, securitySettingsTable } from "@workspace/db";
+import { db, FieldValue } from "../lib/firebase.js";
+import { verifyToken } from "../middleware/verify-token.js";
 import { UpdateProfileBody, UploadAvatarBody } from "@workspace/api-zod";
+
 const router: IRouter = Router();
 
-router.get("/profile", async (req, res): Promise<void> => {
-  const userId = req.session.userId;
-  if (!userId) {
-    res.status(401).json({ error: "Not authenticated" });
-    return;
-  }
+function tsToIso(ts: unknown): string {
+  if (ts && typeof (ts as any).toDate === "function") return (ts as any).toDate().toISOString();
+  return new Date().toISOString();
+}
 
-  const [profile] = await db.select().from(userProfilesTable).where(eq(userProfilesTable.userId, userId)).limit(1);
-  if (!profile) {
-    res.status(404).json({ error: "Profile not found" });
-    return;
-  }
-
+router.get("/profile", verifyToken, async (req, res): Promise<void> => {
+  const uid = req.uid!;
+  const doc = await db.doc(`userProfiles/${uid}`).get();
+  if (!doc.exists) { res.status(404).json({ error: "Profile not found" }); return; }
+  const d = doc.data()!;
   res.json({
-    ...profile,
-    updatedAt: profile.updatedAt.toISOString(),
+    id: uid, userId: uid,
+    username: d["username"] ?? "",
+    bio: d["bio"] ?? null,
+    avatarUrl: d["avatarUrl"] ?? null,
+    website: d["website"] ?? null,
+    socialLinks: d["socialLinks"] ?? null,
+    updatedAt: tsToIso(d["updatedAt"]),
   });
 });
 
-router.patch("/profile", async (req, res): Promise<void> => {
-  const userId = req.session.userId;
-  if (!userId) {
-    res.status(401).json({ error: "Not authenticated" });
-    return;
-  }
-
+router.patch("/profile", verifyToken, async (req, res): Promise<void> => {
+  const uid = req.uid!;
   const parsed = UpdateProfileBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
+  if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
 
-  const [updated] = await db
-    .update(userProfilesTable)
-    .set(parsed.data)
-    .where(eq(userProfilesTable.userId, userId))
-    .returning();
-
-  if (!updated) {
-    res.status(404).json({ error: "Profile not found" });
-    return;
-  }
-
-  await db.insert(activityLogTable).values({
-    userId,
-    action: "Profile updated",
-    detail: "Public profile information changed",
+  await db.doc(`userProfiles/${uid}`).update({ ...parsed.data, updatedAt: FieldValue.serverTimestamp() });
+  await db.collection(`users/${uid}/activityLog`).add({
+    action: "Profile updated", detail: "Public profile information changed",
+    deviceName: null, ipAddress: null, location: null, timestamp: FieldValue.serverTimestamp(),
   });
 
+  const updated = await db.doc(`userProfiles/${uid}`).get();
+  const d = updated.data()!;
   res.json({
-    ...updated,
-    updatedAt: updated.updatedAt.toISOString(),
+    id: uid, userId: uid,
+    username: d["username"] ?? "",
+    bio: d["bio"] ?? null,
+    avatarUrl: d["avatarUrl"] ?? null,
+    website: d["website"] ?? null,
+    socialLinks: d["socialLinks"] ?? null,
+    updatedAt: tsToIso(d["updatedAt"]),
   });
 });
 
-router.post("/profile/upload-avatar", async (req, res): Promise<void> => {
-  const userId = req.session.userId;
-  if (!userId) {
-    res.status(401).json({ error: "Not authenticated" });
-    return;
-  }
-
+router.post("/profile/upload-avatar", verifyToken, async (req, res): Promise<void> => {
+  const uid = req.uid!;
   const parsed = UploadAvatarBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
+  if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
 
-  const { imageBase64 } = parsed.data;
-  const base64Data = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
-  const avatarUrl = `data:image/jpeg;base64,${base64Data}`;
-
-  await db.update(userProfilesTable)
-    .set({ avatarUrl })
-    .where(eq(userProfilesTable.userId, userId));
-
-  await db.insert(activityLogTable).values({
-    userId,
-    action: "Profile picture updated",
-    detail: "Avatar image changed",
+  const avatarUrl = `data:image/jpeg;base64,${parsed.data.imageBase64.replace(/^data:image\/[a-z]+;base64,/, "")}`;
+  await db.doc(`userProfiles/${uid}`).update({ avatarUrl, updatedAt: FieldValue.serverTimestamp() });
+  await db.collection(`users/${uid}/activityLog`).add({
+    action: "Profile picture updated", detail: "Avatar image changed",
+    deviceName: null, ipAddress: null, location: null, timestamp: FieldValue.serverTimestamp(),
   });
-
   res.json({ avatarUrl });
 });
 
-router.get("/dashboard/summary", async (req, res): Promise<void> => {
-  const userId = req.session.userId;
-  if (!userId) {
-    res.status(401).json({ error: "Not authenticated" });
-    return;
-  }
+router.get("/dashboard/summary", verifyToken, async (req, res): Promise<void> => {
+  const uid = req.uid!;
 
-  const [profile] = await db.select().from(userProfilesTable).where(eq(userProfilesTable.userId, userId)).limit(1);
-  const [personalInfo] = await db.select().from(personalInfoTable).where(eq(personalInfoTable.userId, userId)).limit(1);
-  const [security] = await db.select().from(securitySettingsTable).where(eq(securitySettingsTable.userId, userId)).limit(1);
-  const linkedApps = await db.select().from(linkedAppsTable).where(eq(linkedAppsTable.userId, userId));
-  const recentActivity = await db.select().from(activityLogTable)
-    .where(eq(activityLogTable.userId, userId))
-    .orderBy(desc(activityLogTable.timestamp))
-    .limit(10);
+  const [profileDoc, infoDoc, secDoc, appsSnap, activitySnap] = await Promise.all([
+    db.doc(`userProfiles/${uid}`).get(),
+    db.doc(`personalInfo/${uid}`).get(),
+    db.doc(`securitySettings/${uid}`).get(),
+    db.collection(`users/${uid}/linkedApps`).get(),
+    db.collection(`users/${uid}/activityLog`).orderBy("timestamp", "desc").limit(10).get(),
+  ]);
+
+  const info = infoDoc.data();
+  const profile = profileDoc.data();
+  const security = secDoc.data();
 
   let completedFields = 0;
   const totalFields = 8;
-  if (personalInfo?.firstName) completedFields++;
-  if (personalInfo?.lastName) completedFields++;
-  if (personalInfo?.email) completedFields++;
-  if (personalInfo?.phoneNumber) completedFields++;
-  if (personalInfo?.country) completedFields++;
-  if (personalInfo?.birthday) completedFields++;
-  if (profile?.bio) completedFields++;
-  if (profile?.avatarUrl) completedFields++;
-
-  const profileCompletion = Math.round((completedFields / totalFields) * 100);
+  if (info?.["firstName"]) completedFields++;
+  if (info?.["lastName"]) completedFields++;
+  if (info?.["email"]) completedFields++;
+  if (info?.["phoneNumber"]) completedFields++;
+  if (info?.["country"]) completedFields++;
+  if (info?.["birthday"]) completedFields++;
+  if (profile?.["bio"]) completedFields++;
+  if (profile?.["avatarUrl"]) completedFields++;
 
   let securityScore = 40;
-  if (security?.twoFactorEnabled) securityScore += 30;
-  if (security?.loginNotifications) securityScore += 15;
-  if (security?.lastPasswordChange) securityScore += 15;
+  if (security?.["twoFactorEnabled"]) securityScore += 30;
+  if (security?.["loginNotifications"]) securityScore += 15;
+  if (security?.["lastPasswordChange"]) securityScore += 15;
+
+  const recentActivity = activitySnap.docs.map((doc) => {
+    const d = doc.data();
+    const ts = d["timestamp"];
+    return {
+      id: doc.id,
+      action: d["action"] ?? "",
+      timestamp: ts && typeof ts.toDate === "function" ? ts.toDate().toISOString() : new Date().toISOString(),
+      detail: d["detail"] ?? null,
+    };
+  });
 
   res.json({
-    profileCompletion,
-    linkedAppsCount: linkedApps.length,
+    profileCompletion: Math.round((completedFields / totalFields) * 100),
+    linkedAppsCount: appsSnap.size,
     securityScore,
-    recentActivity: recentActivity.map(a => ({
-      id: a.id,
-      action: a.action,
-      timestamp: a.timestamp.toISOString(),
-      detail: a.detail ?? null,
-    })),
+    recentActivity,
   });
 });
 

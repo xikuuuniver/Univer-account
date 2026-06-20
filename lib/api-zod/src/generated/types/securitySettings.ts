@@ -7,8 +7,8 @@
  */
 
 export interface SecuritySettings {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   twoFactorEnabled: boolean;
   loginNotifications: boolean;
   sessionTimeout: number;

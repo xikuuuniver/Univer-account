@@ -1,53 +1,43 @@
 import { Router, type IRouter } from "express";
-import { and, eq } from "drizzle-orm";
-import { db, linkedAppsTable, activityLogTable } from "@workspace/db";
-import { UnlinkAppParams } from "@workspace/api-zod";
+import { db, FieldValue } from "../lib/firebase.js";
+import { verifyToken } from "../middleware/verify-token.js";
 
 const router: IRouter = Router();
 
-router.get("/linked-apps", async (req, res): Promise<void> => {
-  const userId = req.session.userId;
-  if (!userId) {
-    res.status(401).json({ error: "Not authenticated" });
-    return;
-  }
-
-  const apps = await db.select().from(linkedAppsTable).where(eq(linkedAppsTable.userId, userId));
-
-  res.json(apps.map(app => ({
-    ...app,
-    connectedAt: app.connectedAt.toISOString(),
-  })));
+router.get("/linked-apps", verifyToken, async (req, res): Promise<void> => {
+  const uid = req.uid!;
+  const snap = await db.collection(`users/${uid}/linkedApps`).orderBy("connectedAt").get();
+  res.json(
+    snap.docs.map((doc) => {
+      const d = doc.data();
+      const ts = d["connectedAt"];
+      return {
+        id: doc.id,
+        userId: uid,
+        appName: d["appName"] ?? "",
+        appIcon: d["appIcon"] ?? null,
+        permissions: d["permissions"] ?? null,
+        connectedAt: ts && typeof ts.toDate === "function" ? ts.toDate().toISOString() : new Date().toISOString(),
+      };
+    })
+  );
 });
 
-router.delete("/linked-apps/:id", async (req, res): Promise<void> => {
-  const userId = req.session.userId;
-  if (!userId) {
-    res.status(401).json({ error: "Not authenticated" });
-    return;
-  }
+router.delete("/linked-apps/:id", verifyToken, async (req, res): Promise<void> => {
+  const uid = req.uid!;
+  const id = req.params.id as string;
+  if (!id) { res.status(400).json({ error: "Invalid app id" }); return; }
 
-  const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const parsed = UnlinkAppParams.safeParse({ id: parseInt(rawId, 10) });
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
+  const ref = db.doc(`users/${uid}/linkedApps/${id}`);
+  const doc = await ref.get();
+  if (!doc.exists) { res.status(404).json({ error: "Linked app not found" }); return; }
 
-  const [deleted] = await db
-    .delete(linkedAppsTable)
-    .where(and(eq(linkedAppsTable.id, parsed.data.id), eq(linkedAppsTable.userId, userId)))
-    .returning();
+  const appName = doc.data()?.["appName"] ?? "App";
+  await ref.delete();
 
-  if (!deleted) {
-    res.status(404).json({ error: "Linked app not found" });
-    return;
-  }
-
-  await db.insert(activityLogTable).values({
-    userId,
-    action: "App unlinked",
-    detail: `Disconnected ${deleted.appName}`,
+  await db.collection(`users/${uid}/activityLog`).add({
+    action: "App unlinked", detail: `Disconnected ${appName}`,
+    deviceName: null, ipAddress: null, location: null, timestamp: FieldValue.serverTimestamp(),
   });
 
   res.sendStatus(204);
