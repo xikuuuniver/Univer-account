@@ -105,27 +105,30 @@ router.post("/auth/register", async (req, res): Promise<void> => {
 
   const { email, password, firstName, lastName, country, gender, birthday, username, avatarBase64, bio } = parsed.data;
 
-  try {
-    await auth.getUserByEmail(email);
-    res.status(409).json({ error: "An account with this email already exists" });
-    return;
-  } catch (err: unknown) {
-    const firebaseErr = err as { code?: string };
-    if (firebaseErr.code !== "auth/user-not-found") {
-      res.status(500).json({ error: "Failed to check email availability" });
-      return;
-    }
-  }
-
   const finalUsername = username || email.split("@")[0]!.replace(/[^a-zA-Z0-9_]/g, "_");
 
+  // Check username uniqueness
   const snap = await db.collection("users").where("username", "==", finalUsername).limit(1).get();
   if (!snap.empty) {
     res.status(409).json({ error: "This username is already taken" });
     return;
   }
 
-  const firebaseUser = await auth.createUser({ email, password });
+  // Create Firebase Auth user — handles duplicate email check via error code
+  let firebaseUser: Awaited<ReturnType<typeof auth.createUser>>;
+  try {
+    firebaseUser = await auth.createUser({ email, password });
+  } catch (err: unknown) {
+    const code = (err as any)?.code ?? (err as any)?.errorInfo?.code ?? "";
+    if (code.includes("email-already-exists") || code.includes("email-already-in-use")) {
+      res.status(409).json({ error: "An account with this email already exists" });
+    } else {
+      req.log.error({ err, code }, "Firebase createUser failed");
+      res.status(500).json({ error: "Failed to create account. Please try again." });
+    }
+    return;
+  }
+
   const uid = firebaseUser.uid;
 
   const avatarUrl = avatarBase64
