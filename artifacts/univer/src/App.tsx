@@ -14,6 +14,7 @@ import Security from "@/pages/security";
 import Privacy from "@/pages/privacy";
 import LinkedApps from "@/pages/linked-apps";
 import Profile from "@/pages/profile";
+import Activity from "@/pages/activity";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -35,6 +36,7 @@ function ProtectedDashboardRoutes() {
         <Route path="/dashboard/privacy" component={Privacy} />
         <Route path="/dashboard/linked-apps" component={LinkedApps} />
         <Route path="/dashboard/profile" component={Profile} />
+        <Route path="/dashboard/activity" component={Activity} />
         <Route component={NotFound} />
       </Switch>
     </ProtectedRoute>

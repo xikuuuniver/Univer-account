@@ -24,5 +24,11 @@ export interface PersonalInfo {
   language?: string | null;
   /** @nullable */
   timezone?: string | null;
+  /** @nullable */
+  homeAddress?: string | null;
+  /** @nullable */
+  workAddress?: string | null;
+  /** @nullable */
+  otherAddresses?: string | null;
   updatedAt?: string;
 }

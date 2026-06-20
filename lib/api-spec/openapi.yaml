@@ -414,6 +414,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /activity:
+    get:
+      operationId: getActivityLog
+      tags: [profile]
+      summary: Get user activity log
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityLog"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
@@ -557,6 +576,12 @@ components:
           type: ["string", "null"]
         timezone:
           type: ["string", "null"]
+        homeAddress:
+          type: ["string", "null"]
+        workAddress:
+          type: ["string", "null"]
+        otherAddresses:
+          type: ["string", "null"]
         updatedAt:
           type: string
 
@@ -581,6 +606,12 @@ components:
           type: ["string", "null"]
         timezone:
           type: ["string", "null"]
+        homeAddress:
+          type: ["string", "null"]
+        workAddress:
+          type: ["string", "null"]
+        otherAddresses:
+          type: ["string", "null"]
 
     SecuritySettings:
       type: object
@@ -600,6 +631,12 @@ components:
           type: ["string", "null"]
         trustedDevicesCount:
           type: integer
+        recoveryEmail:
+          type: ["string", "null"]
+        recoveryPhone:
+          type: ["string", "null"]
+        backupCodesGenerated:
+          type: boolean
         updatedAt:
           type: string
 
@@ -612,6 +649,12 @@ components:
           type: boolean
         sessionTimeout:
           type: integer
+        recoveryEmail:
+          type: ["string", "null"]
+        recoveryPhone:
+          type: ["string", "null"]
+        backupCodesGenerated:
+          type: boolean
 
     PasswordChangeInput:
       type: object
@@ -748,3 +791,18 @@ components:
           type: string
         detail:
           type: ["string", "null"]
+        deviceName:
+          type: ["string", "null"]
+        ipAddress:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+
+    ActivityLog:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"

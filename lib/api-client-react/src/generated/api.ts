@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActivityLog,
   AuthResponse,
   AvatarUploadInput,
   AvatarUploadResponse,
@@ -1386,6 +1387,83 @@ export const useUploadAvatar = <TError = ErrorType<ErrorResponse>,
       > => {
       return useMutation(getUploadAvatarMutationOptions(options));
     }
+
+export const getGetActivityLogUrl = () => {
+
+
+
+
+  return `/api/activity`
+}
+
+/**
+ * @summary Get user activity log
+ */
+export const getActivityLog = async ( options?: RequestInit): Promise<ActivityLog> => {
+
+  return customFetch<ActivityLog>(getGetActivityLogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetActivityLogQueryKey = () => {
+    return [
+    `/api/activity`
+    ] as const;
+    }
+
+
+export const getGetActivityLogQueryOptions = <TData = Awaited<ReturnType<typeof getActivityLog>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getActivityLog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetActivityLogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getActivityLog>>> = ({ signal }) => getActivityLog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActivityLog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetActivityLogQueryResult = NonNullable<Awaited<ReturnType<typeof getActivityLog>>>
+export type GetActivityLogQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get user activity log
+ */
+
+export function useGetActivityLog<TData = Awaited<ReturnType<typeof getActivityLog>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getActivityLog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetActivityLogQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetDashboardSummaryUrl = () => {
 

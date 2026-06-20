@@ -24,6 +24,9 @@ const formSchema = z.object({
   birthday: z.string().optional().nullable(),
   language: z.string().optional().nullable(),
   timezone: z.string().optional().nullable(),
+  homeAddress: z.string().optional().nullable(),
+  workAddress: z.string().optional().nullable(),
+  otherAddresses: z.string().optional().nullable(),
 });
 
 export default function PersonalInfo() {
@@ -45,6 +48,9 @@ export default function PersonalInfo() {
       birthday: "",
       language: "",
       timezone: "",
+      homeAddress: "",
+      workAddress: "",
+      otherAddresses: "",
     },
   });
 
@@ -60,6 +66,9 @@ export default function PersonalInfo() {
         birthday: info.birthday,
         language: info.language,
         timezone: info.timezone,
+        homeAddress: info.homeAddress,
+        workAddress: info.workAddress,
+        otherAddresses: info.otherAddresses,
       });
     }
   }, [info, form]);
@@ -256,6 +265,31 @@ export default function PersonalInfo() {
                           <SelectItem value="fr">French</SelectItem>
                         </SelectContent>
                       </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                </div>
+
+                <div className="space-y-6 pt-6 border-t border-border">
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Address Information</h3>
+                  <FormField control={form.control} name="homeAddress" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Home Address</FormLabel>
+                      <FormControl><Input {...field} value={field.value || ''} className="bg-white" placeholder="123 Main St, City, Country" /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={form.control} name="workAddress" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Work Address</FormLabel>
+                      <FormControl><Input {...field} value={field.value || ''} className="bg-white" placeholder="456 Office Ave, City, Country" /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={form.control} name="otherAddresses" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Other Addresses</FormLabel>
+                      <FormControl><Input {...field} value={field.value || ''} className="bg-white" placeholder="Additional addresses (comma separated)" /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />

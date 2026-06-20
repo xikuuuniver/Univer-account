@@ -15,5 +15,10 @@ export interface SecuritySettings {
   /** @nullable */
   lastPasswordChange?: string | null;
   trustedDevicesCount?: number;
+  /** @nullable */
+  recoveryEmail?: string | null;
+  /** @nullable */
+  recoveryPhone?: string | null;
+  backupCodesGenerated?: boolean;
   updatedAt?: string;
 }

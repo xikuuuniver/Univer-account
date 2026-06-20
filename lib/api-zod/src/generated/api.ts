@@ -99,6 +99,9 @@ export const GetPersonalInfoResponse = zod.object({
   "birthday": zod.string().nullish(),
   "language": zod.string().nullish(),
   "timezone": zod.string().nullish(),
+  "homeAddress": zod.string().nullish(),
+  "workAddress": zod.string().nullish(),
+  "otherAddresses": zod.string().nullish(),
   "updatedAt": zod.string().optional()
 })
 
@@ -115,7 +118,10 @@ export const UpdatePersonalInfoBody = zod.object({
   "gender": zod.string().nullish(),
   "birthday": zod.string().nullish(),
   "language": zod.string().nullish(),
-  "timezone": zod.string().nullish()
+  "timezone": zod.string().nullish(),
+  "homeAddress": zod.string().nullish(),
+  "workAddress": zod.string().nullish(),
+  "otherAddresses": zod.string().nullish()
 })
 
 export const UpdatePersonalInfoResponse = zod.object({
@@ -130,6 +136,9 @@ export const UpdatePersonalInfoResponse = zod.object({
   "birthday": zod.string().nullish(),
   "language": zod.string().nullish(),
   "timezone": zod.string().nullish(),
+  "homeAddress": zod.string().nullish(),
+  "workAddress": zod.string().nullish(),
+  "otherAddresses": zod.string().nullish(),
   "updatedAt": zod.string().optional()
 })
 
@@ -145,6 +154,9 @@ export const GetSecuritySettingsResponse = zod.object({
   "sessionTimeout": zod.number(),
   "lastPasswordChange": zod.string().nullish(),
   "trustedDevicesCount": zod.number().optional(),
+  "recoveryEmail": zod.string().nullish(),
+  "recoveryPhone": zod.string().nullish(),
+  "backupCodesGenerated": zod.boolean().optional(),
   "updatedAt": zod.string().optional()
 })
 
@@ -155,7 +167,10 @@ export const GetSecuritySettingsResponse = zod.object({
 export const UpdateSecuritySettingsBody = zod.object({
   "twoFactorEnabled": zod.boolean().optional(),
   "loginNotifications": zod.boolean().optional(),
-  "sessionTimeout": zod.number().optional()
+  "sessionTimeout": zod.number().optional(),
+  "recoveryEmail": zod.string().nullish(),
+  "recoveryPhone": zod.string().nullish(),
+  "backupCodesGenerated": zod.boolean().optional()
 })
 
 export const UpdateSecuritySettingsResponse = zod.object({
@@ -166,6 +181,9 @@ export const UpdateSecuritySettingsResponse = zod.object({
   "sessionTimeout": zod.number(),
   "lastPasswordChange": zod.string().nullish(),
   "trustedDevicesCount": zod.number().optional(),
+  "recoveryEmail": zod.string().nullish(),
+  "recoveryPhone": zod.string().nullish(),
+  "backupCodesGenerated": zod.boolean().optional(),
   "updatedAt": zod.string().optional()
 })
 
@@ -293,6 +311,22 @@ export const UploadAvatarResponse = zod.object({
 
 
 /**
+ * @summary Get user activity log
+ */
+export const GetActivityLogResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "action": zod.string(),
+  "timestamp": zod.string(),
+  "detail": zod.string().nullish(),
+  "deviceName": zod.string().nullish(),
+  "ipAddress": zod.string().nullish(),
+  "location": zod.string().nullish()
+}))
+})
+
+
+/**
  * @summary Get dashboard summary (profile completeness, recent activity)
  */
 export const GetDashboardSummaryResponse = zod.object({
@@ -303,7 +337,10 @@ export const GetDashboardSummaryResponse = zod.object({
   "id": zod.number(),
   "action": zod.string(),
   "timestamp": zod.string(),
-  "detail": zod.string().nullish()
+  "detail": zod.string().nullish(),
+  "deviceName": zod.string().nullish(),
+  "ipAddress": zod.string().nullish(),
+  "location": zod.string().nullish()
 }))
 })
 

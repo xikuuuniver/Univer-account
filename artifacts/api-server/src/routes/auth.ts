@@ -115,10 +115,16 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   const [profile] = await db.select().from(userProfilesTable).where(eq(userProfilesTable.userId, user.id)).limit(1);
   const [personalInfo] = await db.select().from(personalInfoTable).where(eq(personalInfoTable.userId, user.id)).limit(1);
 
+  const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || "Unknown";
+  const ua = req.headers["user-agent"] || "";
+  const deviceName = ua.includes("Mobile") ? "Mobile Browser" : ua.includes("Chrome") ? "Chrome Browser" : ua.includes("Firefox") ? "Firefox Browser" : ua.includes("Safari") ? "Safari Browser" : "Web Browser";
+
   await db.insert(activityLogTable).values({
     userId: user.id,
     action: "Signed in",
-    detail: "Login from web browser",
+    detail: "Successful login",
+    deviceName,
+    ipAddress: ip,
   });
 
   req.session.userId = user.id;

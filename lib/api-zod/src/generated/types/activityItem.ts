@@ -12,4 +12,10 @@ export interface ActivityItem {
   timestamp: string;
   /** @nullable */
   detail?: string | null;
+  /** @nullable */
+  deviceName?: string | null;
+  /** @nullable */
+  ipAddress?: string | null;
+  /** @nullable */
+  location?: string | null;
 }

@@ -1,0 +1,65 @@
+We have completed the dashboard structure as requested. The system is designed with separate database tables for each module to ensure scalability and clean data management, using Firebase as the backend.
+
+The Personal Information section includes user profile data such as profile picture, full name, gender, email, phone number, birthday, language preference, home address, work address, and other additional addresses. Each of these fields is stored in a dedicated and structured database format for easy retrieval and update.
+
+The Security & Sign-in module contains authentication and account protection features including two-step verification, passkeys and security keys, password management, secondary verification phone numbers, recovery phone, recovery email, and backup codes. These security components are organized to strengthen account safety and allow flexible recovery options.
+
+The Data & Privacy section is currently set as “not available” and will be developed in future updates.
+
+The Linked Apps section is divided into two categories: trusted applications and third-party applications. Trusted linked apps include Univer Wallet, QuickRide, CloudDrive, and Cloudy, while the third-party section is currently empty and will be expanded later.
+
+The Data and Profile activity section is also marked as “not available” for now.
+
+In the My Activity module, the system records all user actions performed within the platform. Each log entry includes important security and tracking information such as device name, IP address, and location to ensure transparency and account safety.
+
+The project is implemented using Firebase Web SDK with npm-based integration for modern web development. The configuration is initialized using the Firebase App and Analytics modules, ensuring real-time data tracking and scalable backend support. Alternatively, the same setup can be implemented using a script tag in HTML with Firebase CDN, where the app is initialized through module imports and the analytics service is activated using the provided Firebase configuration credentials.
+
+npm code
+'' // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBUTCwcOYKMXb6Poam8PWmHtnMUKI8ZJRk",
+  authDomain: "univer-account-auth.firebaseapp.com",
+  databaseURL: "https://univer-account-auth-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "univer-account-auth",
+  storageBucket: "univer-account-auth.firebasestorage.app",
+  messagingSenderId: "695455685754",
+  appId: "1:695455685754:web:fd6750afb55a09a4106fc3",
+  measurementId: "G-PDSZV0HG3D"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app); ''
+
+cdm code 
+'' <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyBUTCwcOYKMXb6Poam8PWmHtnMUKI8ZJRk",
+    authDomain: "univer-account-auth.firebaseapp.com",
+    databaseURL: "https://univer-account-auth-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "univer-account-auth",
+    storageBucket: "univer-account-auth.firebasestorage.app",
+    messagingSenderId: "695455685754",
+    appId: "1:695455685754:web:fd6750afb55a09a4106fc3",
+    measurementId: "G-PDSZV0HG3D"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>''

@@ -7,6 +7,7 @@
  */
 
 export * from './activityItem';
+export * from './activityLog';
 export * from './authResponse';
 export * from './avatarUploadInput';
 export * from './avatarUploadResponse';

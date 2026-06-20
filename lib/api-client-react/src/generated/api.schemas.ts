@@ -79,6 +79,12 @@ export interface PersonalInfo {
   language?: string | null;
   /** @nullable */
   timezone?: string | null;
+  /** @nullable */
+  homeAddress?: string | null;
+  /** @nullable */
+  workAddress?: string | null;
+  /** @nullable */
+  otherAddresses?: string | null;
   updatedAt?: string;
 }
 
@@ -98,6 +104,12 @@ export interface PersonalInfoUpdate {
   language?: string | null;
   /** @nullable */
   timezone?: string | null;
+  /** @nullable */
+  homeAddress?: string | null;
+  /** @nullable */
+  workAddress?: string | null;
+  /** @nullable */
+  otherAddresses?: string | null;
 }
 
 export interface SecuritySettings {
@@ -109,6 +121,11 @@ export interface SecuritySettings {
   /** @nullable */
   lastPasswordChange?: string | null;
   trustedDevicesCount?: number;
+  /** @nullable */
+  recoveryEmail?: string | null;
+  /** @nullable */
+  recoveryPhone?: string | null;
+  backupCodesGenerated?: boolean;
   updatedAt?: string;
 }
 
@@ -116,6 +133,11 @@ export interface SecuritySettingsUpdate {
   twoFactorEnabled?: boolean;
   loginNotifications?: boolean;
   sessionTimeout?: number;
+  /** @nullable */
+  recoveryEmail?: string | null;
+  /** @nullable */
+  recoveryPhone?: string | null;
+  backupCodesGenerated?: boolean;
 }
 
 export interface PasswordChangeInput {
@@ -192,6 +214,12 @@ export interface ActivityItem {
   timestamp: string;
   /** @nullable */
   detail?: string | null;
+  /** @nullable */
+  deviceName?: string | null;
+  /** @nullable */
+  ipAddress?: string | null;
+  /** @nullable */
+  location?: string | null;
 }
 
 export interface DashboardSummary {
@@ -199,6 +227,10 @@ export interface DashboardSummary {
   linkedAppsCount: number;
   securityScore: number;
   recentActivity: ActivityItem[];
+}
+
+export interface ActivityLog {
+  items: ActivityItem[];
 }
 
 export type CheckUsernameParams = {

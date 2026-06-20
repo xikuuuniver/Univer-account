@@ -4,12 +4,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLogoutUser } from "@workspace/api-client-react";
 import { 
   Home, 
-  MessageSquare, 
   Grid, 
-  Rocket, 
   Bell, 
   Settings, 
   LogOut,
+  Activity,
   ChevronRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -44,11 +43,9 @@ export function DashboardLayout({ children, breadcrumbs, title, subtitle }: Dash
 
   const navItems = [
     { icon: Home, href: "/dashboard", label: "Home" },
-    { icon: MessageSquare, href: "/dashboard/messages", label: "Messages" },
     { icon: Grid, href: "/dashboard/linked-apps", label: "Apps" },
-    { icon: Rocket, href: "/dashboard/rocket", label: "Rocket" },
-    { icon: Bell, href: "/dashboard/notifications", label: "Notifications" },
-    { icon: Settings, href: "/dashboard/personal-info", label: "Settings", isActive: location.includes("/dashboard") && location !== "/dashboard" },
+    { icon: Activity, href: "/dashboard/activity", label: "Activity" },
+    { icon: Settings, href: "/dashboard/personal-info", label: "Settings", isActive: location.includes("/dashboard") && location !== "/dashboard" && !location.includes("/activity") },
   ];
 
   return (

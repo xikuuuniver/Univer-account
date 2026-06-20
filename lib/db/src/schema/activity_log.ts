@@ -7,6 +7,9 @@ export const activityLogTable = pgTable("activity_log", {
   userId: integer("user_id").notNull(),
   action: text("action").notNull(),
   detail: text("detail"),
+  deviceName: text("device_name"),
+  ipAddress: text("ip_address"),
+  location: text("location"),
   timestamp: timestamp("timestamp", { withTimezone: true }).notNull().defaultNow(),
 });
 

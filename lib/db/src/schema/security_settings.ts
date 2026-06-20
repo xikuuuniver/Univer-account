@@ -10,6 +10,9 @@ export const securitySettingsTable = pgTable("security_settings", {
   sessionTimeout: integer("session_timeout").notNull().default(30),
   lastPasswordChange: text("last_password_change"),
   trustedDevicesCount: integer("trusted_devices_count").notNull().default(0),
+  recoveryEmail: text("recovery_email"),
+  recoveryPhone: text("recovery_phone"),
+  backupCodesGenerated: boolean("backup_codes_generated").notNull().default(false),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
 

@@ -14,6 +14,9 @@ export const personalInfoTable = pgTable("personal_info", {
   birthday: text("birthday"),
   language: text("language"),
   timezone: text("timezone"),
+  homeAddress: text("home_address"),
+  workAddress: text("work_address"),
+  otherAddresses: text("other_addresses"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
 

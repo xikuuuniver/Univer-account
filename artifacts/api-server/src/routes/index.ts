@@ -6,6 +6,7 @@ import securityRouter from "./security";
 import privacyRouter from "./privacy";
 import linkedAppsRouter from "./linked-apps";
 import profileRouter from "./profile";
+import activityRouter from "./activity";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(securityRouter);
 router.use(privacyRouter);
 router.use(linkedAppsRouter);
 router.use(profileRouter);
+router.use(activityRouter);
 
 export default router;

@@ -10,4 +10,9 @@ export interface SecuritySettingsUpdate {
   twoFactorEnabled?: boolean;
   loginNotifications?: boolean;
   sessionTimeout?: number;
+  /** @nullable */
+  recoveryEmail?: string | null;
+  /** @nullable */
+  recoveryPhone?: string | null;
+  backupCodesGenerated?: boolean;
 }
